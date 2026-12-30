@@ -8,9 +8,9 @@
 
 #define FW_NAME     "FumeTower"
 #ifdef FAN_DUMMY
-#define FW_VERSION  "0.8.0-bench"   // no fan signal is put out (fan.cpp): for trying a bare board
+#define FW_VERSION  "0.8.1-bench"   // no fan signal is put out (fan.cpp): for trying a bare board
 #else
-#define FW_VERSION  "0.8.0"
+#define FW_VERSION  "0.8.1"
 #endif
 #define SETUP_AP_NAME "FumeTower-Setup"
 #define HOST_NAME   "fumetower"          // http://fumetower.local

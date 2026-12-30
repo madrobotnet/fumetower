@@ -450,7 +450,7 @@ static void pass_locked() {
     FanReason why;
     fan_set_target(policy.step(in, &why));
     web_set_fan_reason(why);
-    print_goes_on = in.printing || why == FAN_REASON_PRINTING || why == FAN_REASON_HOLD || why == FAN_REASON_PURGE;
+    print_goes_on = policy.busy();
     update_loop(print_goes_on, screen_ok, net_connected(), net_connected() || net_setup_ap());
 
     bool stalled = fan_watch.step(now, fan_pct(), fan_pulses(), settings.stall_watch && fan_has_tach());

@@ -200,6 +200,24 @@ static void test_policy() {
     in.manual = false;
     CHECK(p.step(in, &why) == 50 && why == FAN_REASON_TRACKING);
   }
+  {                                                                // busy: no restart for an update, whatever sets the speed
+    FanPolicy p; FanPolicyInput in = base_input();
+    p.step(in, &why); CHECK(!p.busy());
+    in.exhaust_pct = 100; p.step(in, &why);                        // the exhaust fan switched on by hand is no print
+    CHECK(why == FAN_REASON_TRACKING && !p.busy());
+    in.printing = true; p.step(in, &why); CHECK(p.busy());
+    in.printing = false; in.now_ms = MIN; p.step(in, &why);        // purge, while the tower follows the exhaust fan
+    CHECK(why == FAN_REASON_TRACKING && p.busy());
+    in.manual = true; in.now_ms = 10 * MIN; p.step(in, &why);      // purge in manual mode
+    CHECK(why == FAN_REASON_MANUAL && p.busy());
+    in.now_ms = 11 * MIN; p.step(in, &why); CHECK(!p.busy());
+    in.printing = true; in.remaining_min = 30; p.step(in, &why);
+    in.link_up = false; in.now_ms = 12 * MIN; p.step(in, &why);    // hold in manual mode
+    in.now_ms = 41 * MIN; p.step(in, &why);
+    CHECK(why == FAN_REASON_MANUAL && p.busy());
+    in.now_ms = 42 * MIN; p.step(in, &why); CHECK(p.busy());       // its purge
+    in.now_ms = 52 * MIN; p.step(in, &why); CHECK(!p.busy());
+  }
   {                                                                // no printer saved, odd settings
     FanPolicy p; FanPolicyInput in = base_input();
     in.printer_set = false; in.printing = true;

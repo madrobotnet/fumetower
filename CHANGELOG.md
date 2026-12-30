@@ -1,5 +1,9 @@
 # Changelog
 
+## Firmware 0.8.1
+
+- No question about new firmware, and no installation, for as long as the air of a print is being cleared, also in manual mode and while the tower follows the printer's exhaust fan.
+
 ## Firmware 0.8.0
 
 - The tower updates its firmware over Wi-Fi. Once a day it looks at the latest release here, and its screen asks before anything is installed. The look can be switched off on the web page.
