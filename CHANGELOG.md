@@ -7,6 +7,7 @@
 ## Assembly manuals
 
 - Active towers: step 4 installs the firmware from the installer page. The last page says how the tower updates over Wi-Fi.
+- Active towers: the first check in step 9 says to unplug the adapter before the converter's wires are redone.
 - FumeTower XL Active: step 5 says how to take the board out later. The fan and the outlet cap can stay on.
 - All manuals: clearer wording. The step that comes first is named first when the socket is tied down and when the drawer goes in.
 
