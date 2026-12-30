@@ -1,5 +1,9 @@
 # Changelog
 
+## Installer page
+
+- The firmware can be installed from the browser: connect the 5 inch board over USB, open https://madrobotnet.github.io/fumetower/ in Chrome or Edge and press the button. The page always has the firmware of the latest release.
+
 ## Firmware 0.8.1
 
 - No question about new firmware, and no installation, for as long as the air of a print is being cleared, also in manual mode and while the tower follows the printer's exhaust fan.
