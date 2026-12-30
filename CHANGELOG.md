@@ -4,6 +4,12 @@
 
 - The firmware can be installed from the browser: connect the 5 inch board over USB, open https://madrobotnet.github.io/fumetower/ in Chrome or Edge and press the button. The page always has the firmware of the latest release.
 
+## Assembly manuals
+
+- Active towers: step 4 installs the firmware from the installer page. The last page says how the tower updates over Wi-Fi.
+- FumeTower XL Active: step 5 says how to take the board out later. The fan and the outlet cap can stay on.
+- All manuals: clearer wording. The step that comes first is named first when the socket is tied down and when the drawer goes in.
+
 ## Firmware 0.8.1
 
 - No question about new firmware, and no installation, for as long as the air of a print is being cleared, also in manual mode and while the tower follows the printer's exhaust fan.
