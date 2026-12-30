@@ -1,0 +1,27 @@
+.DS_Store
+.pio/
+.vscode/
+__pycache__/
+*.pyc
+out/
+build/
+node_modules/
+
+# 3dprint-scout working files
+hardware/source/.3dprint/templates/
+
+# font sources for firmware/tools/make_fonts.py (large; see firmware/tools/fonts/README.md)
+firmware/tools/fonts/*.ttf
+
+# written by the pioarduino platform at build time
+firmware/src/idf_component.yml
+firmware/managed_components/
+firmware/dependencies.lock
+
+# written when the framework is rebuilt with custom settings
+firmware/sdkconfig.*
+firmware/.dummy/
+
+# print files are published on MakerWorld only
+*.3mf
+*.stl
