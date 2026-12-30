@@ -62,6 +62,9 @@ class FanPolicy {
   int purge_left_min(uint32_t now_ms, int purge_min) const;
   // Minutes the hold after a lost connection still has to go, rounded up; 0 when there is none.
   int hold_left_min(uint32_t now_ms) const;
+  // A print, the hold after a lost connection or the purge is going on, whatever sets the speed: following the
+  // printer's exhaust fan and manual mode hide the phase in the reason that step() gives.
+  bool busy() const { return phase_ != PHASE_IDLE; }
 
  private:
   enum Phase { PHASE_IDLE, PHASE_PRINT, PHASE_PURGE, PHASE_HOLD };
