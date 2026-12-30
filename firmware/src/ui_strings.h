@@ -36,6 +36,8 @@ enum {
   S_WIFI_JOINING, S_WIFI_OK, S_WIFI_FAIL, S_WIFI_FAIL_GONE, S_WIFI_FAIL_OTHER, S_WIFI_RETRY, S_WIFI_REPICK, S_WIFI_HERE,
   S_PRN_FIND, S_PRN_CHANGE, S_PRN_FORGET, S_PRN_FORGET_SURE, S_PRN_PICK, S_PRN_SEARCHING, S_PRN_NEED_WIFI, S_PRN_SAVED,
   S_PRN_SAVED_FMT, S_PRN_CODE, S_PRN_ASK, S_PRN_REPLACE, S_PRN_TRYING, S_PRN_OK, S_PRN_FAIL_CODE, S_PRN_FAIL_CERT, S_PRN_FAIL_NONE,
+  S_UPD_NAME_FMT, S_UPD_ASK, S_UPD_ASK_FILE, S_UPD_LOADING, S_UPD_LOADING_FILE, S_UPD_INSTALLED, S_UPD_FAILED, S_UPD_FAILED_NET, S_UPD_WENT_BACK,
+  S_UPD_NOW, S_UPD_LATER, S_UPD_INSTALL,
   S_COUNT
 };
 
@@ -194,6 +196,19 @@ static const char *const UI_TEXT[S_COUNT][2] = {
   [S_PRN_FAIL_CODE]   = {"액세스 코드가 맞지 않아요. 프린터 화면의 코드를 확인해주세요.", "The access code is not right. Check the code on the printer's screen."},
   [S_PRN_FAIL_CERT]   = {"응답한 기기가 고르신 프린터로 확인되지 않았어요. 다시 골라주세요.", "The device that answered could not be confirmed as the printer you chose. Choose again."},
   [S_PRN_FAIL_NONE]   = {"프린터가 응답하지 않아요. 프린터 전원과 Wi-Fi 연결을 확인해주세요.", "The printer does not answer. Check that it is switched on and on the same Wi-Fi."},
+  // New firmware. The first line (18 px) names the version.
+  [S_UPD_NAME_FMT]    = {"새 펌웨어  %s", "New firmware  %s"},
+  [S_UPD_ASK]         = {"새 펌웨어가 있어요. 지금 업데이트할까요? 끝나면 타워가 다시 켜져요.", "There is new firmware. Update now? The tower restarts when it is done."},
+  [S_UPD_ASK_FILE]    = {"설정 페이지에서 받은 펌웨어예요. 설치할까요? 직접 올린 것이 아니면 취소를 누르세요.", "This firmware came from the settings page. Install it? If you did not send it, tap Cancel."},
+  [S_UPD_LOADING]     = {"GitHub에서 받아 설치하는 중이에요", "Downloading and installing"},
+  [S_UPD_LOADING_FILE]= {"설정 페이지에서 받는 중이에요", "Receiving it from the settings page"},
+  [S_UPD_INSTALLED]   = {"설치했어요. 타워를 다시 켜는 중이에요.", "Installed. The tower is restarting."},
+  [S_UPD_FAILED]      = {"업데이트하지 못했어요. 지금 버전을 그대로 써요.", "The update did not work. The tower stays on its present version."},
+  [S_UPD_FAILED_NET]  = {"다 받지 못했어요. 인터넷 연결을 확인해주세요. 지금 버전을 그대로 써요.", "The download did not finish. Check the internet connection. The tower stays on its present version."},
+  [S_UPD_WENT_BACK]   = {"새 펌웨어가 제대로 켜지지 않아서 예전 버전으로 돌아왔어요.", "The new firmware did not start properly. The tower went back to the version before."},
+  [S_UPD_NOW]         = {"지금 하기", "Update"},
+  [S_UPD_LATER]       = {"나중에", "Later"},
+  [S_UPD_INSTALL]     = {"설치", "Install"},
 };
 
 #endif

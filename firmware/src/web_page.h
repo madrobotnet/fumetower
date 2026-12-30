@@ -28,7 +28,7 @@ button.go{background:var(--mint);color:var(--on);font-weight:600}button.warn{col
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--mu);margin-right:6px}.dot.ok{background:var(--mint)}.dot.bad{background:var(--amber)}
 .alert{color:var(--amber);font-weight:600}.kv dt[hidden],.kv dd[hidden]{display:none}
 .hint{color:var(--mu);font-size:14px;margin:8px 0 0}.list button{display:block;width:100%;text-align:left;margin-top:8px}
-.chk{display:flex;gap:10px;align-items:center;margin-top:12px}.chk input{width:22px;height:22px}
+.chk{display:flex;gap:10px;align-items:center;margin-top:12px}.chk input{flex:none;width:22px;height:22px}
 .tabs{display:flex;gap:8px;margin:0 0 14px}.tabs button{flex:1}.tabs button.on{background:var(--mint);color:var(--on);font-weight:600}
 .hero{text-align:center}.hero .chk,.hero .hint{text-align:left}.big{font-size:72px;font-weight:700;line-height:1.1;margin:6px 0}.big small{font-size:26px;color:var(--mu);font-weight:400}
 .sub{color:var(--mu);margin:0}.line{display:flex;justify-content:space-between;gap:12px;align-items:center}
@@ -123,7 +123,16 @@ dialog{background:var(--tile);color:var(--tx);border:0;border-radius:var(--r);pa
 <div class="row"><button class="go" data-t="pw_change"></button></div></form>
 <p class="hint" id="pw_hint"></p></div></details>
 
-<details class="wide"><summary data-t="device"></summary><div><p class="hint" id="ver"></p>
+<details class="wide" id="u_card"><summary data-t="up"></summary><div><p id="ver" style="margin:0"></p>
+<p class="hint" id="u_state"></p>
+<div class="chk"><input type="checkbox" id="update_look" onchange="save({update_look:this.checked?1:0},['update_look'])"><span data-t="up_daily"></span></div>
+<div class="row"><button id="u_look" data-t="up_look" onclick="lookNow()"></button></div>
+<label data-t="up_file"></label><input type="file" id="u_file" accept=".bin">
+<div class="bar" id="u_box" hidden><i id="u_bar"></i></div>
+<div class="row"><button id="u_send" data-t="up_send" onclick="sendFile()"></button></div>
+<p class="hint"><span data-t="up_hint"></span><span id="u_board"></span></p></div></details>
+
+<details class="wide"><summary data-t="device"></summary><div>
 <div class="row"><button data-t="restart" onclick="post('/api/restart').then(()=>say(T.restarting))"></button>
 <button class="warn" data-t="erase" onclick="erase()"></button></div>
 <div class="row" id="out_row"><button data-t="logout" onclick="logout()"></button></div></div></details>
@@ -153,6 +162,14 @@ pw_new2:"New password again",pw_change:"Change password",pw_short:"The new passw
 pw_changed:"Password changed. Other browsers were logged out.",
 pw_dev:"Now in use: the password the tower made, shown on its screen. If you forget your own, the screen can make a new one.",
 pw_own:"Now in use: a password you chose. If you forget it, make a new one on the tower's screen (Setup, Wi-Fi tile).",
+up:"Firmware",up_daily:"Look for a new version on GitHub once a day and ask on the tower's screen",up_look:"Look now",up_looking:"Looking…",
+up_none:"This is the newest version.",up_new:"Version {v} is out. Answer the question on the tower's screen to install it.",up_new_put:"Version {v} is out. Press \"Look now\" and the tower's screen asks again.",up_unread:"GitHub was not asked yet.",
+up_file:"Install from a file",up_send:"Send the file",up_hint:"For firmware that is not on GitHub. Use the file whose name ends in -update.bin and has the name of this board in it: ",
+up_pick:"Choose a file first",up_wait:"The file has arrived. Tap Install on the tower's screen.",up_wait_print:"The tower's screen asks as soon as the print is over.",up_loading:"Installing… {p} %",up_installed:"Installed. The tower is restarting.",
+up_back:"Version {v} did not start properly here, and the tower went back to this one.",up_trial:"This version is new and still being checked. Leave the tower on for two minutes.",
+up_err:{not_firmware:"This file is not an update for the tower.",other_board:"This firmware is for another board.",size:"The file is empty or too large.",damaged:"The file did not arrive in one piece. Send it again.",
+no_answer:"GitHub could not be reached. Check the tower's internet connection.",flash:"The firmware could not be stored.",busy:"Another update is under way.",printing:"Not during a print, and not while the air is still being cleared after one.",
+on_trial:"The last update is still being checked. Try again in two minutes.",broke:"The connection broke off. The tower stays on its present version."},
 pw_ap:"You are on the tower's setup network, so no login was asked. ",
 why_:{idle:"waiting for a print",manual:"set by hand",printing:"printing",tracking:"following the printer's exhaust fan",purge:"clearing the air after a print",hold:"lost the printer during a print; running on for the time the print had left",no_printer:"no printer saved"}},
 ko:{home:"홈",settings:"설정",auto:"자동 속도",manual_hint:"켜 두면 자동 규칙 대신 이 속도로 계속 돌아요.",left:"남음",used:"사용",min:"분",sp:"",replace_now:"활성탄을 교체할 때예요.",limit_edit:"기준 바꾸기",cancel:"취소",swap_q:"새 활성탄을 넣었으면 남은 시간을 처음부터 다시 세요.",keep:"냄새가 나서 갈았어요. 다음부터 {n}시간에 알려 주세요",now_btn:"지금까지 쓴 시간으로 맞추기 ({n}시간)",limit_hint:"200시간은 측정한 값이 아니라 시작값이에요. 배출구 공기에서 냄새가 나기 시작하면 그때의 사용 시간을 기준으로 맞추세요. 10~500시간.",status:"지금",printer:"프린터",exhaust:"프린터 배기팬",fan:"팬",why:"이유",filter:"활성탄",manual:"수동 속도로 돌리기",
@@ -177,6 +194,14 @@ pw_new2:"새 비밀번호 한 번 더",pw_change:"비밀번호 바꾸기",pw_sho
 pw_changed:"비밀번호를 바꿨어요. 다른 브라우저는 로그아웃됐어요.",
 pw_dev:"지금은 타워가 만든 비밀번호를 쓰고 있어요. 타워 화면에 나와요. 직접 정한 비밀번호를 잊으면 화면에서 새로 만들 수 있어요.",
 pw_own:"지금은 직접 정한 비밀번호를 쓰고 있어요. 잊으면 타워 화면(설정의 Wi-Fi 칸)에서 새로 만드세요.",
+up:"펌웨어",up_daily:"하루에 한 번 GitHub에서 새 버전을 확인하고 타워 화면에서 물어보기",up_look:"지금 확인",up_looking:"확인하는 중…",
+up_none:"지금이 최신 버전이에요.",up_new:"새 버전이 나왔어요: {v}. 타워 화면의 물음에 답하면 설치돼요.",up_new_put:"새 버전이 나왔어요: {v}. \"지금 확인\"을 누르면 타워 화면에서 다시 물어봐요.",up_unread:"아직 GitHub를 확인하지 않았어요.",
+up_file:"파일로 설치하기",up_send:"파일 보내기",up_hint:"GitHub에 없는 펌웨어를 넣을 때 써요. 이름이 -update.bin으로 끝나고 이 보드의 이름이 들어 있는 파일을 고르세요: ",
+up_pick:"파일을 먼저 골라 주세요",up_wait:"파일을 받았어요. 타워 화면에서 설치를 누르세요.",up_wait_print:"출력이 끝나면 타워 화면에서 물어봐요.",up_loading:"설치하는 중… {p} %",up_installed:"설치했어요. 타워를 다시 켜는 중이에요.",
+up_back:"{v} 버전이 제대로 켜지지 않아서 지금 버전으로 돌아왔어요.",up_trial:"새로 설치한 버전을 확인하는 중이에요. 2분 동안 전원을 켜 두세요.",
+up_err:{not_firmware:"타워용 업데이트 파일이 아니에요.",other_board:"다른 보드용 펌웨어예요.",size:"파일이 비었거나 너무 커요.",damaged:"파일을 온전히 받지 못했어요. 다시 보내 주세요.",
+no_answer:"GitHub에 연결하지 못했어요. 타워의 인터넷 연결을 확인하세요.",flash:"펌웨어를 저장하지 못했어요.",busy:"다른 업데이트가 진행 중이에요.",printing:"출력 중이거나 출력 뒤 공기를 빼는 동안에는 할 수 없어요.",
+on_trial:"지난 업데이트를 아직 확인하는 중이에요. 2분 뒤에 다시 해 주세요.",broke:"연결이 끊겼어요. 타워는 지금 버전을 그대로 써요."},
 pw_ap:"타워의 설정용 Wi-Fi로 들어와서 로그인을 묻지 않았어요. ",
 why_:{idle:"출력을 기다리는 중",manual:"수동 속도",printing:"출력 중",tracking:"프린터 배기팬에 맞추는 중",purge:"출력 뒤 남은 공기를 빼는 중",hold:"출력 중 프린터 연결이 끊김. 남은 출력 시간만큼 계속 돌아요",no_printer:"저장된 프린터 없음"}}};
 let L="en",T,ready=false,K="",viaAp=false,devPw=true;
@@ -235,6 +260,28 @@ function saveWifi(){const n=$("wifi_ssid").value.trim();if(!n){say(T.need_ssid);
  const d={wifi_ssid:n};if($("wifi_pass").value)d.wifi_pass=$("wifi_pass").value;else if($("wifi_open").checked)d.wifi_open=1;
  save(d,["wifi_ssid","wifi_pass","wifi_open"])}
 function erase(){if(ready&&confirm(T.sure_erase))post("/api/factory-reset",{confirm:"ERASE"}).then(()=>say(T.restarting))}
+// New firmware: GitHub is asked by the tower, a file goes to it as it is. Both end with a question on its screen.
+let sending=false,gone=false;
+function upErr(e){return T.up_err[e]||e||"error"}
+function lookNow(){post("/api/update/look").then(r=>{if(!r.ok)say(upErr(r.error));tick()}).catch(()=>say("error"))}
+function sendFile(){const f=$("u_file").files[0];if(!f){say(T.up_pick);return}if(sending)return;
+ f.slice(0,112).arrayBuffer().then(b=>{const h=new Uint8Array(b);
+  if(h.length<112||h[0]!=0xE9||String.fromCharCode(...h.slice(80,90))!="FumeTower ")throw{why:"not_firmware"};
+  return post("/api/update/ready",{size:f.size})}).then(r=>{if(!r.ok)throw{why:r.error};
+  sending=true;$("u_send").disabled=true;$("u_bar").style.width="0";$("u_box").hidden=false;
+  const x=new XMLHttpRequest(),end=t=>{sending=false;$("u_send").disabled=false;$("u_box").hidden=true;$("u_file").value="";say(t);tick()};
+  x.open("POST","/api/update");x.setRequestHeader("X-Requested-With","fumetower");x.setRequestHeader("X-FT-Token",K);x.setRequestHeader("Content-Type","application/octet-stream");
+  x.upload.onprogress=e=>{$("u_bar").style.width=Math.round(e.loaded*100/e.total)+"%"};
+  x.onload=()=>{let r={};try{r=JSON.parse(x.responseText)}catch(e){}end(r.ok?T.up_wait:upErr(r.error))};x.onerror=()=>end(T.up_err.broke);x.send(f)})
+ .catch(e=>say(e&&e.why?upErr(e.why):"error"))}
+// After the restart the tower serves the page of its new version: wait for it, then load that one.
+function reopen(){if(gone)return;gone=true;const ask=()=>fetch("/api/hello").then(r=>r.json()).then(()=>location.reload()).catch(()=>setTimeout(ask,2000));setTimeout(ask,9000)}
+function drawUp(u,busy){$("u_board").textContent=u.board;$("u_look").disabled=u.looking;
+ const v=t=>t.replace("{v}",u.version||u.newest);
+ $("u_state").textContent=u.stage=="installed"?T.up_installed:u.stage=="loading"?T.up_loading.replace("{p}",u.pct):u.stage=="went_back"?v(T.up_back):u.stage=="failed"?upErr(u.why)
+  :u.stage=="ask"?(busy?T.up_wait_print:u.from_file?T.up_wait:v(T.up_new)):u.looking?T.up_looking:u.on_trial?T.up_trial:u.look!="ok"&&u.look!="not_firmware"?upErr(u.look)
+  :u.newer?T.up_new_put.replace("{v}",u.newest):u.newest||u.look!="ok"?T.up_none:T.up_unread;
+ if(u.stage=="installed")reopen()}
 function find(){api("/api/printers").then(d=>{const box=$("found");box.textContent="";
  if(!d.printers.length){const p=document.createElement("p");p.className="hint";p.textContent=T.none;box.append(p);return}
  d.printers.forEach(p=>{const b=document.createElement("button");b.textContent=(p.name||p.model||"Printer")+" · "+p.ip+" · "+p.serial;
@@ -256,6 +303,7 @@ function tick(){if($("app").hidden)return;api("/api/status").then(s=>{const p=s.
  if(!$("manual_pct").dataset.d&&document.activeElement!==$("manual_pct"))$("mp_out").textContent=f.manual_pct+" %";
  put("manual",f.manual);["manual_pct","base_pct","quiet_max_pct","purge_min","stall_watch","pwm_pin","tach_pin"].forEach(k=>put(k,f[k]));pins();
  put("printer_host",p.host);put("printer_serial",p.serial);put("printer_name",p.name);put("verify_cert",p.verify_cert);VC=p.verify_cert;verifyWarn();
+ put("update_look",s.update.daily);drawUp(s.update,p.printing||f.reason=="purge"||f.reason=="hold");
  put("limit_hours",s.filter.limit_hours);put("wifi_ssid",s.wifi.ssid);ready=true}).catch(()=>{})}
 let t0="home";try{t0=localStorage.getItem("ft_tab")||"home"}catch(e){}tab(t0);texts();hello();
 // On a wide screen every settings card stays open, so the two columns line up.

@@ -143,6 +143,16 @@ int main(void) {
     ui_printer_preview(0, "", "", ""); pr.prn_n = 0; pr.prn_add = UI_ADD_IDLE; ui_update(&pr); snprintf(name, 64, "prn_none_%s", L[lang]); save(name);
     ui_state_t none = s; none.printer_set = false; ui_show_printers(false); ui_update(&none); ui_show_info(true); snprintf(name, 64, "prn_card_unset_%s", L[lang]); save(name);
     ui_show_info(false); ui_update(&s);
+    ui_state_t u = s; u.printing = false; strcpy(u.upd_version, "0.9.0"); ui_show_page(UI_PAGE_HOME);
+    u.upd = UI_UPD_ASK; ui_update(&u); snprintf(name, 64, "upd_ask_%s", L[lang]); save(name);
+    u.upd_file = true; ui_update(&u); snprintf(name, 64, "upd_askfile_%s", L[lang]); save(name);
+    u.upd = UI_UPD_LOADING; u.upd_pct = 1; ui_update(&u); snprintf(name, 64, "upd_loadfile_%s", L[lang]); save(name);
+    u.upd_file = false; u.upd_pct = 46; ui_update(&u); snprintf(name, 64, "upd_load_%s", L[lang]); save(name);
+    u.upd = UI_UPD_INSTALLED; ui_update(&u); snprintf(name, 64, "upd_done_%s", L[lang]); save(name);
+    u.upd = UI_UPD_FAILED; u.upd_offline = true; ui_update(&u); snprintf(name, 64, "upd_failnet_%s", L[lang]); save(name);
+    u.upd_offline = false; ui_update(&u); snprintf(name, 64, "upd_fail_%s", L[lang]); save(name);
+    u.upd = UI_UPD_WENT_BACK; ui_update(&u); snprintf(name, 64, "upd_back_%s", L[lang]); save(name);
+    ui_update(&s);
   }
   // How much of the screen one small change repaints (the whole screen is 384,000 pixels).
   ui_state_t s = base(0);

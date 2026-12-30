@@ -54,6 +54,7 @@ void settings_load() {
   settings.rest_mode = nvs.getUChar("rest_mode", 0);
   if (settings.rest_mode > 2) settings.rest_mode = 0;
   copy(settings.time_zone, sizeof settings.time_zone, nvs.getString("tz", ""));
+  settings.update_look = nvs.getBool("upd_look", true);
   settings.lang = nvs.getUChar("lang", 1);
   run_minutes = nvs.getULong("run_min", 0);
   nvs.end();
@@ -82,6 +83,7 @@ void settings_save() {
   nvs.putUChar("sleep_min", settings.sleep_min);
   nvs.putUChar("rest_mode", settings.rest_mode);
   nvs.putString("tz", settings.time_zone);
+  nvs.putBool("upd_look", settings.update_look);
   nvs.putUChar("lang", settings.lang);
   nvs.end();
   dirty_since = 0;

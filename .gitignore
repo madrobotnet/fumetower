@@ -22,6 +22,9 @@ firmware/dependencies.lock
 firmware/sdkconfig.*
 firmware/.dummy/
 
+# written by firmware/tools/make_release.py: goes into a GitHub release, not into the repository
+firmware/release/
+
 # print files are published on MakerWorld only
 *.3mf
 *.stl

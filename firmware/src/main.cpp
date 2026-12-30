@@ -9,6 +9,7 @@
 //   fan_policy    decides the fan speed; fan drives it
 //   clock         the time of day, from an internet time server
 //   alive         restarts the board when one of these stands still
+//   update        new firmware from GitHub or from the settings page
 //   display, ui   the touch screen
 #include <Arduino.h>
 #include <esp_heap_caps.h>
@@ -28,6 +29,7 @@
 #include "clock_core.h"
 #include "alive.h"
 #include "state_lock.h"
+#include "update.h"
 
 SemaphoreHandle_t state_lock;
 
@@ -39,7 +41,7 @@ static bool screen_ok = false;
 // Taps arrive on the screen's own task. They are queued and applied here on the main loop, so the
 // settings are only ever changed from one place.
 enum TapKind { TAP_MANUAL, TAP_MANUAL_PCT, TAP_LIMIT, TAP_RESET_RUN, TAP_BRIGHTNESS, TAP_SLEEP, TAP_LANG, TAP_NEW_WEB_PW, TAP_WIFI_SCAN,
-               TAP_PRN_SEARCH, TAP_PRN_FORGET, TAP_REST_MODE, TAP_TZ };
+               TAP_PRN_SEARCH, TAP_PRN_FORGET, TAP_REST_MODE, TAP_TZ, TAP_UPDATE };
 struct Tap { uint8_t kind; int16_t value; };
 static QueueHandle_t taps;
 // A network to join, typed on the screen. One at a time: a newer one replaces one not yet taken.
@@ -84,6 +86,7 @@ static const ui_actions_t ACTIONS = {
   []() { tap(TAP_PRN_FORGET, 0); },
   [](int mode) { tap(TAP_REST_MODE, mode); },
   [](int city) { tap(TAP_TZ, city); },
+  [](bool yes) { tap(TAP_UPDATE, yes); },
 };
 
 static void add_printer_ask(const char *serial, const char *code);
@@ -112,6 +115,7 @@ static void apply_taps() {
       case TAP_WIFI_SCAN:  net_scan(); continue;
       case TAP_PRN_SEARCH: discovery_search(); continue;
       case TAP_PRN_FORGET: forget_printer(); continue;
+      case TAP_UPDATE:     update_answer(t.value != 0); continue;
     }
     settings_touch();        // written to flash a few seconds after the last tap
   }
@@ -250,6 +254,8 @@ static void follow_printer_address(bool link_connected) {
   configure_link();
 }
 
+static bool print_goes_on;        // a print, or its air still being cleared: no time for a restart
+
 static void show(const LinkStatus &link) {
   if (!screen_ok) return;
   ui_state_t s;
@@ -309,6 +315,15 @@ static void show(const LinkStatus &link) {
       s.prn_list[s.prn_n].saved = saved;
       s.prn_n++;
     }
+  UpdateStatus u;
+  update_status(&u);
+  // The question waits while a print is going on; what is being installed or went wrong shows at any time.
+  s.upd = u.stage == UPDATE_ASK ? (print_goes_on ? UI_UPD_NONE : UI_UPD_ASK) : u.stage == UPDATE_LOADING ? UI_UPD_LOADING
+        : u.stage == UPDATE_INSTALLED ? UI_UPD_INSTALLED : u.stage == UPDATE_FAILED ? UI_UPD_FAILED : u.stage == UPDATE_WENT_BACK ? UI_UPD_WENT_BACK : UI_UPD_NONE;
+  s.upd_file = u.from_file;
+  s.upd_offline = u.why == UPDATE_NO_ANSWER;
+  s.upd_pct = u.stage == UPDATE_LOADING ? u.pct : 0;
+  if (s.upd != UI_UPD_NONE) strncpy(s.upd_version, u.version, sizeof s.upd_version - 1);
   s.prn_add = adding.state;
   s.prn_why = adding.why;
   display_set_state(&s);
@@ -363,6 +378,7 @@ void setup() {
   Serial.printf("\n%s %s\n", FW_NAME, FW_VERSION);
   alive_begin();
   Serial.printf("[Boot] Started after: %s\n", restart_reason());
+  update_begin();
   taps = xQueueCreate(16, sizeof(Tap));
   joins = xQueueCreate(1, sizeof(JoinAsk));
   adds = xQueueCreate(1, sizeof(AddAsk));
@@ -434,6 +450,8 @@ static void pass_locked() {
     FanReason why;
     fan_set_target(policy.step(in, &why));
     web_set_fan_reason(why);
+    print_goes_on = in.printing || why == FAN_REASON_PRINTING || why == FAN_REASON_HOLD || why == FAN_REASON_PURGE;
+    update_loop(print_goes_on, screen_ok, net_connected(), net_connected() || net_setup_ap());
 
     bool stalled = fan_watch.step(now, fan_pct(), fan_pulses(), settings.stall_watch && fan_has_tach());
     if (stalled != fan_stalled) Serial.println(stalled ? "[Fan] Driven but not turning: check the fan and its cable" : "[Fan] Turning again");
