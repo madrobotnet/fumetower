@@ -11,6 +11,8 @@
 #include "printer_link.h"
 #include "web_auth.h"
 #include "state_lock.h"
+#include "update.h"
+#include <lwip/sockets.h>
 #include <Arduino.h>
 #include <WiFi.h>
 #include <WebServer.h>
@@ -214,6 +216,23 @@ static void handle_status() {
   s["time_zone"] = settings.time_zone;
   s["lang"] = settings.lang;
 
+  UpdateStatus us;
+  update_status(&us);
+  JsonObject u = d["update"].to<JsonObject>();
+  static const char *STAGE[] = {"none", "ask", "loading", "installed", "failed", "went_back"};
+  u["stage"] = STAGE[us.stage];
+  u["from_file"] = us.from_file;
+  u["version"] = us.version;                  // what the stage is about
+  u["pct"] = us.pct;
+  u["why"] = update_why_name(us.why);
+  u["newest"] = us.newest;                    // on GitHub, "" when not read yet
+  u["newer"] = us.newer;
+  u["looking"] = us.looking;
+  u["look"] = update_why_name(us.look);
+  u["on_trial"] = us.on_trial;
+  u["daily"] = settings.update_look;
+  u["board"] = update_board();
+
   JsonObject a = d["page"].to<JsonObject>();
   a["device_password"] = auth.record().shown[0] != 0;   // still the one the tower made (and shows on its screen)
   a["via_setup"] = via_setup_ap();
@@ -356,6 +375,7 @@ static void handle_settings() {
     strncpy(next.time_zone, z.c_str(), sizeof next.time_zone - 1);
     next.time_zone[sizeof next.time_zone - 1] = 0;
   }
+  if (server.hasArg("update_look")) next.update_look = server.arg("update_look") == "1";
   if (arg_int("lang", 0, 1, &n)) next.lang = n;
 
   settings = next;
@@ -391,6 +411,81 @@ static void handle_factory_reset() {
   send_ok();
   restart_at = millis() + 800;
 }
+
+// ---- new firmware (update.h). The tower's screen has the last word on both ways.
+// Look at GitHub now; the page reads the outcome from the status.
+static void handle_update_look() {
+  StateLock hold;
+  if (!guard()) return;
+  if (!net_connected()) return send_bad("no_answer");
+  if (!update_look()) return send_bad("busy");
+  send_ok();
+}
+
+// Asked before a file is sent, because a refusal in the middle of a large request does not reach the page.
+static void handle_update_ready() {
+  StateLock hold;
+  if (!guard()) return;
+  long size = server.arg("size").toInt();
+  UpdateWhy why = update_file_ready(size > 0 ? (size_t)size : 0);
+  if (why != UPDATE_OK) return send_bad(update_why_name(why));
+  send_ok();
+}
+
+// The file itself is the body of the request, as it is (no form around it). A handler class of its own instead of
+// server.on(): that would also be called for a form with a file in it, where the library has no raw body to give.
+class UpdateBody : public RequestHandler {
+  bool ours_ = false;               // the request that is coming in now was let in
+  UpdateWhy why_ = UPDATE_BAD_SIZE;
+
+  static bool matches(HTTPMethod method, const String &uri) { return method == HTTP_POST && uri == "/api/update"; }
+  void start() {
+    ours_ = false;
+    why_ = UPDATE_BAD_SIZE;
+    {
+      StateLock hold;
+      ours_ = host_ok() && server.header("X-Requested-With") == "fumetower" && logged_in();
+    }
+    int size = server.clientContentLength();
+    if (ours_) why_ = update_file_begin(size > 0 ? (size_t)size : 0);
+    // Whoever may not send anything does not get to send megabytes either.
+    if (!ours_ || why_ != UPDATE_OK) shutdown(server.client().fd(), SHUT_RD);
+  }
+
+ public:
+#if ESP_ARDUINO_VERSION_MAJOR >= 3
+  bool canHandle(WebServer &, HTTPMethod method, const String &uri) override { return matches(method, uri); }
+  bool canRaw(WebServer &, const String &uri) override { return uri == "/api/update"; }
+  void raw(WebServer &, const String &, HTTPRaw &r) override { body(r); }
+  bool handle(WebServer &, HTTPMethod method, const String &uri) override { return matches(method, uri) && answer(); }
+#else
+  bool canHandle(HTTPMethod method, String uri) override { return matches(method, uri); }
+  bool canRaw(String uri) override { return uri == "/api/update"; }
+  void raw(WebServer &, String, HTTPRaw &r) override { body(r); }
+  bool handle(WebServer &, HTTPMethod method, String uri) override { return matches(method, uri) && answer(); }
+#endif
+
+ private:
+  void body(HTTPRaw &r) {
+    switch (r.status) {
+      case RAW_START: start(); break;
+      case RAW_WRITE: if (ours_ && why_ == UPDATE_OK) why_ = update_file_write(r.buf, r.currentSize); break;
+      case RAW_END:   if (ours_ && why_ == UPDATE_OK) why_ = update_file_end(); break;
+      case RAW_ABORTED:
+        if (ours_ && why_ == UPDATE_OK) update_file_abort();
+        ours_ = false;
+        break;
+    }
+  }
+  bool answer() {
+    StateLock hold;
+    bool was = ours_;
+    ours_ = false;
+    if (!was) { if (guard()) send_bad("size"); return true; }          // not a raw body, or an empty one
+    if (why_ != UPDATE_OK) send_bad(update_why_name(why_)); else send_ok();
+    return true;
+  }
+};
 
 static void handle_not_found() {
   StateLock hold;
@@ -432,6 +527,9 @@ void web_begin() {
   server.on("/api/filter/reset", HTTP_POST, handle_filter_reset);
   server.on("/api/restart", HTTP_POST, handle_restart);
   server.on("/api/factory-reset", HTTP_POST, handle_factory_reset);
+  server.on("/api/update/look", HTTP_POST, handle_update_look);
+  server.on("/api/update/ready", HTTP_POST, handle_update_ready);
+  server.addHandler(new UpdateBody());
   server.onNotFound(handle_not_found);
   static const char *wanted_headers[] = {"X-Requested-With", "X-FT-Token", "If-None-Match"};
   server.collectHeaders(wanted_headers, 3);
@@ -446,6 +544,7 @@ void web_loop() {
   web_auth_loop();
   if (restart_at && (int32_t)(millis() - restart_at) >= 0) {
     Serial.println("[Web] Restarting");
+    update_keep();                              // someone used this page: a version on trial has shown that it works
     delay(100);
     ESP.restart();
   }

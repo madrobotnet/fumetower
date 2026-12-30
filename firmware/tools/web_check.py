@@ -112,6 +112,45 @@ with sync_playwright() as pw:
         page.close()
     finally:
         srv.terminate()
+    # new firmware: a file, the question on the tower's screen, what the page says meanwhile
+    def image(name=b"FumeTower jc8048w550", first=0xE9):
+        b = bytearray(200000); b[0] = first; b[48:53] = b"0.9.1"; b[80:80 + len(name)] = name; return bytes(b)
+    def pick(page, data): page.set_input_files("#u_file", files=[{"name": "x-update.bin", "mimeType": "application/octet-stream", "buffer": data}])
+    srv = device(8785, "idle")
+    try:
+        page = open_page(browser, 8785, (1280, 800)); page.click("#t_set"); page.wait_for_timeout(300)
+        check("the running version shows", page.inner_text("#ver").startswith("FumeTower 0.") and page.inner_text("#u_state") == "This is the newest version.")
+        page.click("#u_send"); page.wait_for_timeout(200); check("no file: the page says so", "Choose a file" in page.inner_text("#msg"))
+        pick(page, b"hello"); page.click("#u_send"); page.wait_for_timeout(400)
+        check("a file that is no firmware is not sent", "not an update" in page.inner_text("#msg") and "received" not in status(8785))
+        pick(page, image(b"Something else")); page.click("#u_send"); page.wait_for_timeout(400)
+        check("nor is another program for this chip", "not an update" in page.inner_text("#msg") and "received" not in status(8785))
+        pick(page, image(b"FumeTower other")); page.click("#u_send"); page.wait_for_timeout(700)
+        check("the tower's own refusal is shown", "another board" in page.inner_text("#msg"))
+        pick(page, image()); page.click("#u_send"); page.wait_for_timeout(700)
+        st = status(8785); check("the file arrives whole", st["received"] == 200000 and st["update"]["version"] == "0.9.1")
+        check("then the page points to the screen", "Tap Install" in page.inner_text("#msg") and "Tap Install" in page.inner_text("#u_state"))
+        check("the button and the bar are back to rest", page.is_enabled("#u_send") and not page.is_visible("#u_box"))
+        page.uncheck("#update_look"); page.wait_for_timeout(500); check("the daily look can be switched off", status(8785)["update"]["daily"] is False)
+        page.click("#u_look"); page.wait_for_timeout(500); check("look now", "Version 9.9.9 is out" in page.inner_text("#u_state"))
+        page.close()
+    finally:
+        srv.terminate()
+    srv = device(8786, "printing")
+    try:
+        page = open_page(browser, 8786, (1280, 800), "ko"); page.click("#t_set")
+        pick(page, image()); page.click("#u_send"); page.wait_for_timeout(500)
+        check("not during a print", "출력 중" in page.inner_text("#msg") and "received" not in status(8786))
+        page.close()
+    finally:
+        srv.terminate()
+    srv = device(8787, "went_back")
+    try:
+        page = open_page(browser, 8787, (1280, 800), "ko"); page.click("#t_set"); page.wait_for_timeout(300)
+        check("a version that did not work out is named", page.inner_text("#u_state").startswith("9.9.9 버전이"))
+        page.close()
+    finally:
+        srv.terminate()
     browser.close()
 
 print("web page: %d checks, %d failed" % (checked, failed)); sys.exit(1 if failed else 0)

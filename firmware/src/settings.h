@@ -8,12 +8,14 @@
 
 #define FW_NAME     "FumeTower"
 #ifdef FAN_DUMMY
-#define FW_VERSION  "0.7.2-bench"   // no fan signal is put out (fan.cpp): for trying a bare board
+#define FW_VERSION  "0.8.0-bench"   // no fan signal is put out (fan.cpp): for trying a bare board
 #else
-#define FW_VERSION  "0.7.2"
+#define FW_VERSION  "0.8.0"
 #endif
 #define SETUP_AP_NAME "FumeTower-Setup"
 #define HOST_NAME   "fumetower"          // http://fumetower.local
+// Where new versions are looked for: the files that go with the newest release (tools/make_release.py).
+#define UPDATE_FROM "https://github.com/madrobotnet/fumetower/releases/latest/download/"
 
 struct Settings {
   // network
@@ -40,6 +42,7 @@ struct Settings {
   uint8_t sleep_min;         // the screen rests after this many minutes without a touch; 0: never (a yes/no until 0.5.1)
   uint8_t rest_mode;         // what it shows then (ui.h: UI_REST_...)
   char time_zone[33];        // a place in TZ_CITIES by its id, "Asia/Seoul"; "-": no clock; "": never chosen (clock.h: clock_city())
+  bool update_look;          // look for a new version on GitHub once a day
   uint8_t lang;              // 0 Korean, 1 English (the default; the first-setup screen has both buttons)
 };
 

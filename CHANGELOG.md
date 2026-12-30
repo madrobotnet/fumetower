@@ -1,5 +1,12 @@
 # Changelog
 
+## Firmware 0.8.0
+
+- The tower updates its firmware over Wi-Fi. Once a day it looks at the latest release here, and its screen asks before anything is installed. The look can be switched off on the web page.
+- A firmware file can be sent on the web page. It is installed after a tap on the tower's screen.
+- A new version that does not start properly is taken back: the tower returns to the version before and says so.
+- To get from 0.7.2 to 0.8.0, flash the board once over USB (`pio run -e jc8048w550 -t upload`; settings are kept).
+
 ## Version 1.0 (2026-12-30)
 
 First release.

@@ -18,6 +18,7 @@ extern "C" {
 enum { UI_JOIN_IDLE, UI_JOIN_TRYING, UI_JOIN_FAILED, UI_JOIN_OK };
 enum { UI_WHY_UNKNOWN, UI_WHY_PASSWORD, UI_WHY_NOT_FOUND };      // what the radio reported while the join failed
 enum { UI_ADD_IDLE, UI_ADD_TRYING, UI_ADD_FAILED, UI_ADD_OK };
+enum { UI_UPD_NONE, UI_UPD_ASK, UI_UPD_LOADING, UI_UPD_INSTALLED, UI_UPD_FAILED, UI_UPD_WENT_BACK };
 enum { UI_ADD_WHY_NO_ANSWER, UI_ADD_WHY_CODE, UI_ADD_WHY_NOT_PRINTER };   // why a printer chosen on the screen was not added
 
 typedef struct {
@@ -69,6 +70,13 @@ typedef struct {
   struct { char serial[24]; char name[65]; char model[16]; bool saved; } prn_list[UI_PRN_MAX];   // saved: the one in the settings
   int  prn_add;               // UI_ADD_...
   int  prn_why;               // after UI_ADD_FAILED: UI_ADD_WHY_...
+
+  // new firmware (update.h): a card over everything but the resting screen
+  int  upd;                   // UI_UPD_...
+  bool upd_file;              // it was sent to the settings page; otherwise it is from GitHub
+  bool upd_offline;           // after UI_UPD_FAILED: the download did not come through
+  int  upd_pct;               // while UI_UPD_LOADING
+  char upd_version[32];
 } ui_state_t;
 
 // Called from the LVGL thread when the user taps something. The firmware stores the value and
@@ -89,6 +97,7 @@ typedef struct {
   void (*printer_forget)(void);     // forget the saved printer
   void (*set_rest_mode)(int mode);  // UI_REST_...
   void (*set_tz)(int city);         // an index in TZ_CITIES, or -1 for no clock
+  void (*update_answer)(bool yes);  // install the new firmware, or not now; also closes a message about it
 } ui_actions_t;
 
 enum { UI_REST_SAVER, UI_REST_NIGHT, UI_REST_OFF, UI_REST_COUNT };   // the icon and the state, dimmed; the same, but dark at night; dark

@@ -253,7 +253,7 @@ The board drives the PWM wire directly at 3.3 V. While the board is powered, thi
 The firmware is a PlatformIO project in `firmware/`.
 
 1. Put the firmware on the board first, before it goes into the head and with nothing plugged into P4: connect it to the computer with a USB-A to USB-C cable (one that carries data, not a charge-only cable) and run `pio run -e jc8048w550 -t upload`. The board's serial chip is a CH340, which some computers need a driver for.
-2. Unplug it from the computer, mount it (Assembly, step 5) and do "Wiring" above. The converter's plug uses the same USB-C port, so flashing over USB later means lifting the head: unplug the adapter, take the strip out and the four side screws off, and lay the head on its back beside the tower as far as the lead allows (or open the two lever connectors that hold the socket's leads).
+2. Unplug it from the computer, mount it (Assembly, step 5) and do "Wiring" above. Later versions come over Wi-Fi ("Updating the firmware" below). The converter's plug uses the same USB-C port, so flashing over USB again means lifting the head: unplug the adapter, take the strip out and the four side screws off, and lay the head on its back beside the tower as far as the lead allows (or open the two lever connectors that hold the socket's leads).
 3. The screen shows "First setup", in English. The button `한국어` at the top right switches to Korean. The choice is kept.
 4. Your Wi-Fi can be joined on the screen itself: press `Join Wi-Fi on this screen`, pick the network and type its password. It is saved once the tower has joined; step 5 is then not needed. A network that hides its name is not listed; use the phone for that one.
    With a phone: join the Wi-Fi network `FumeTower-Setup`. Its password is the twelve characters on the screen (`xxxx-xxxx-xxxx`, hyphens included) and is new at every power-up. Then open `http://192.168.4.1`.
@@ -261,13 +261,24 @@ The firmware is a PlatformIO project in `firmware/`.
 6. The page now asks for a password. It is the eight characters on that same tile. Once in, you can change it to one of your own.
 7. Add the printer. On the tower's screen: Setup, the Printer tile, `Find a printer`, pick yours and type the access code (on the printer's screen, under LAN settings). It is saved once the printer has accepted the code. On the web page: "Look for printers", pick yours, enter the access code and save. A printer that is not found can only be entered on the web page.
 
+### Updating the firmware
+
+From firmware 0.8.0 on, the tower updates itself over Wi-Fi.
+
+- Once a day it looks at the latest release of this repository. When there is a newer version, its screen asks "There is new firmware. Update now?". `Update` downloads and installs it, then the tower restarts. `Later` asks again after a week.
+- Nothing is installed without that tap, and nothing is asked during a print.
+- Settings and the carbon's hours are kept.
+- Leave the power on for two minutes after the restart. In that time the new version checks itself; if it does not start properly or the power is cut, the tower goes back to the version before.
+- On the web page, under Settings, Firmware: `Look now`, a switch for the daily look, and a field to send a firmware file yourself (the release file that ends in `-update.bin`, or `firmware.bin` from your own build). A file also needs a tap on the tower's screen.
+
 ### Keeping it safe
 
 - Do not open this device to the internet (no port forwarding on the router). It is made for the network at home only.
 - Before you sell it or throw it away, do a factory reset on the web page and have the printer make a new access code. The reset wipes the whole settings area and the record that a crash leaves in the flash.
 - Leave the certificate check on.
+- If the tower's screen asks about firmware from the settings page and you did not send any, tap `Cancel` and change the page's password.
 - Type the Wi-Fi password and the access code on the tower's screen where you can. What is typed into the web page can be read by someone listening on the same network.
-- Check a downloaded firmware file against `SHA256SUMS.txt` before flashing it (`sha256sum -c SHA256SUMS.txt`; on Windows `certutil -hashfile FILE SHA256`).
+- Check a downloaded firmware file against `SHA256SUMS.txt` before you flash or send it (`sha256sum -c SHA256SUMS.txt`; on Windows `certutil -hashfile FILE SHA256`).
 - Whoever holds the device can read the saved Wi-Fi password and access code over USB. Flash encryption is not used: it cannot be undone and would stop you from flashing over USB.
 
 ### What it does
@@ -288,7 +299,7 @@ The firmware is a PlatformIO project in `firmware/`.
 
 The three numbers can be changed on the web page. With the P12 Pro, 50 % is about 24 dB(A) at one metre in Cybenetics' test.
 
-The printer is reached only over the local network, through its own MQTT broker. No cloud account and no Home Assistant are involved. The one thing the tower asks from the internet is the time, from a public time server (NTP), and only while a place is set under Setup, Clock. With Korean as the language, Seoul is taken until another place is chosen; "No clock" stops the asking. Before the access code is sent, the firmware checks that the device answering holds a Bambu Lab certificate issued to the printer's serial number.
+The printer is reached only over the local network, through its own MQTT broker. No cloud account and no Home Assistant are involved. The tower asks two things from the internet. One is the time, from a public time server (NTP), only while a place is set under Setup, Clock. With Korean as the language, Seoul is taken until another place is chosen; "No clock" stops the asking. The other is the list of the latest firmware on GitHub, once a day; the switch is on the web page under Firmware. Before the access code is sent, the firmware checks that the device answering holds a Bambu Lab certificate issued to the printer's serial number.
 
 More detail, in Korean: [firmware/README.ko.md](firmware/README.ko.md).
 

@@ -125,6 +125,8 @@ static lv_timer_t *sv_air_timer, *sv_move_timer;
 // Wi-Fi chooser
 static lv_obj_t *wifi, *w_list, *w_title, *w_status, *w_rescan_t, *w_close_t, *w_row[UI_WIFI_MAX], *w_row_name[UI_WIFI_MAX], *w_row_note[UI_WIFI_MAX], *w_row_bar[UI_WIFI_MAX][3];
 static lv_obj_t *w_pass, *w_back_t, *w_name, *w_sub, *w_join, *w_join_t, *w_field, *w_keys;
+// new firmware
+static lv_obj_t *upd, *u_name, *u_msg, *u_bar, *u_fill, *u_pct, *u_no, *u_no_t, *u_yes, *u_yes_t;
 static lv_obj_t *w_wait, *w_msg, *w_wait_name, *w_wait_btn, *w_wait_btn_t, *w_wait_no, *w_wait_no_t;
 
 static const int PRESET[5] = {0, 25, 50, 75, 100};
@@ -355,6 +357,13 @@ static void on_new_pw(lv_event_t *e) {
   if (!asking_new_pw) { ui_info_ask_new_password(true); return; }
   if (act && act->new_web_password) act->new_web_password();
   ui_info_ask_new_password(false);
+}
+
+// The answer to "update now?", and the button under a message about an update. The firmware reports back what follows.
+static void on_update(lv_event_t *e) {
+  bool yes = (intptr_t)lv_event_get_user_data(e) != 0;
+  if (act && act->update_answer) act->update_answer(yes);
+  if (!yes) { st.upd = UI_UPD_NONE; draw(); }
 }
 
 static void on_saver(lv_event_t *e) { (void)e; ui_show_saver(false); }
@@ -898,6 +907,28 @@ static void build_wifi(void) {
 }
 
 
+// New firmware: the question, how far the download is, how it ended.
+static void build_update(void) {
+  upd = box(lv_layer_top(), 0, 0, 800, 480, 0, C_GROUND);
+  lv_obj_add_flag(upd, LV_OBJ_FLAG_CLICKABLE);
+  lv_obj_t *card = box(upd, 100, 90, 600, 300, R_TILE, C_TILE);
+  u_name = text(card, &font_kr_18, C_TEXT2, 32, 36);
+  lv_obj_set_width(u_name, 536);
+  lv_label_set_long_mode(u_name, LV_LABEL_LONG_DOT);
+  u_msg = text(card, &font_kr_22, C_TEXT, 32, 76);
+  lv_obj_set_width(u_msg, 536);
+  lv_label_set_long_mode(u_msg, LV_LABEL_LONG_WRAP);
+  lv_obj_set_style_text_line_space(u_msg, 6, 0);
+  u_pct = text(card, &font_num_28, C_TEXT, 0, 0);
+  u_bar = box(card, 32, 220, 536, 12, 6, C_TRACK);
+  u_fill = box(u_bar, 0, 0, 12, 12, 6, C_ACC);
+  u_no = button(card, 180, 212, 188, 60, NESTED(R_IN), C_CTRL, C_CTRL_HI, on_update, 0);
+  u_no_t = centered(u_no, &font_kr_22, C_TEXT);
+  u_yes = button(card, 380, 212, 188, 60, NESTED(R_IN), C_ACC, C_ACC_HI, on_update, 1);
+  u_yes_t = centered(u_yes, &font_kr_22, C_ON_ACC);
+  lv_obj_add_flag(upd, LV_OBJ_FLAG_HIDDEN);
+}
+
 // ---------------------------------------------------------------- drawing the state
 static void fill(lv_obj_t **seg, int n, int lit, uint32_t on, uint32_t off) {
   for (int i = 0; i < n; i++) set_bg(seg[i], i < lit ? on : off);
@@ -1259,6 +1290,22 @@ static void draw(void) {
   set_color(i_forget_t, asking_forget ? C_AMBER : C_TEXT);
   label(i_close_t, T(S_CLOSE));
 
+  // ---- new firmware
+  if (st.upd != UI_UPD_NONE) {
+    bool asks = st.upd == UI_UPD_ASK, loads = st.upd == UI_UPD_LOADING, says = st.upd == UI_UPD_FAILED || st.upd == UI_UPD_WENT_BACK;
+    labelf(u_name, T(S_UPD_NAME_FMT), st.upd_version);
+    label(u_msg, T(asks ? (st.upd_file ? S_UPD_ASK_FILE : S_UPD_ASK) : loads ? (st.upd_file ? S_UPD_LOADING_FILE : S_UPD_LOADING)
+                 : st.upd == UI_UPD_INSTALLED ? S_UPD_INSTALLED : st.upd == UI_UPD_WENT_BACK ? S_UPD_WENT_BACK : st.upd_offline ? S_UPD_FAILED_NET : S_UPD_FAILED));
+    set_color(u_msg, says ? C_AMBER : C_TEXT);
+    show_if(u_bar, loads); show_if(u_pct, loads); show_if(u_yes, asks); show_if(u_no, asks || says);
+    int p = LV_MIN(LV_MAX(st.upd_pct, 0), 100);
+    if (loads) { labelf(u_pct, "%d%%", p); align(u_pct, LV_ALIGN_TOP_RIGHT, -32, 176); set_w(u_fill, p < 3 ? 12 : 536 * p / 100); }
+    label(u_no_t, T(says ? S_CLOSE : st.upd_file ? S_CANCEL : S_UPD_LATER));
+    align(u_no, LV_ALIGN_TOP_LEFT, says ? 380 : 180, 212);         // a button on its own stands at the right
+    label(u_yes_t, T(st.upd_file ? S_UPD_INSTALL : S_UPD_NOW));
+  }
+  show_if(upd, st.upd != UI_UPD_NONE);
+
   draw_saver(stalled, due, left, limit, hours);
 
   // ---- the chooser (Wi-Fi networks or printers)
@@ -1353,6 +1400,7 @@ void ui_init(const ui_actions_t *actions) {
   build_info();
   build_rest();
   build_zones();
+  build_update();
   build_saver();                 // last: it covers everything else
   draw();
 }

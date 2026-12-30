@@ -34,6 +34,10 @@ g++ -std=c++17 -O1 -g -fsanitize=address -Itest/shim -Ilib/PubSubClient/src \
 g++ -std=c++17 -Wall -Wextra -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=undefined test/test_discovery.cpp src/discovery_parse.cpp -o test/build/test_discovery
 ./test/build/test_discovery
 
+# What is accepted as new firmware, and when it counts as working.
+g++ -std=c++17 -Wall -Wextra -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=undefined -isystem "$AJ" test/test_update.cpp src/update_rules.cpp -o test/build/test_update
+./test/build/test_update
+
 # The clock's arithmetic against this computer's time zone database.
 python3 test/test_clock.py
 

@@ -285,7 +285,7 @@ static void benchDraw() {
 #endif
 static void uiTask(void *) {
   ui_state_t now;
-  bool have = false, wasPrinting = false, wasStalled = false, resting = false;
+  bool have = false, wasPrinting = false, wasStalled = false, resting = false, wasSent = false;
 #if defined(FAN_DUMMY) && !defined(PANEL_DOUBLE)
   benchDraw();
 #endif
@@ -297,11 +297,14 @@ static void uiTask(void *) {
       // A fan that stops turning lights the screen as a touch would, day and night, and the minutes count from there.
       // So do the start and the end of a print where the screen goes dark by day too; the resting screen tells of them
       // by itself, and a screen that is to be dark at night stays dark.
-      if ((now.fan_stalled && !wasStalled) || (wasPrinting != now.printing && now.rest_mode == UI_REST_OFF)) {
+      // Someone who sends firmware to the settings page is at hand and is asked at once. The question about a new version
+      // on GitHub waits behind the resting screen until the next touch.
+      bool sent = now.upd_file && (now.upd == UI_UPD_LOADING || now.upd == UI_UPD_ASK);
+      if ((now.fan_stalled && !wasStalled) || (sent && !wasSent) || (wasPrinting != now.printing && now.rest_mode == UI_REST_OFF)) {
         lv_display_trigger_activity(NULL);
         ui_show_saver(false);
       }
-      wasPrinting = now.printing; wasStalled = now.fan_stalled;
+      wasPrinting = now.printing; wasStalled = now.fan_stalled; wasSent = sent;
       ui_update(&now);
     }
     if (have) {
