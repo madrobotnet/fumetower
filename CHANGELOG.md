@@ -1,5 +1,10 @@
 # Changelog
 
+## Print profiles on MakerWorld
+
+- Each tower now has a main profile that is one complete tower: the body with the inlet on the right and, for the active towers, the cap for a 100 mm hose.
+- The bodies for the other inlet sides and the 150 mm cap of the XL active are in separate profiles marked Parts. The parts themselves have not changed.
+
 ## Installer page
 
 - The firmware can be installed from the browser: connect the 5 inch board over USB, open https://madrobotnet.github.io/fumetower/ in Chrome or Edge and press the button. The page always has the firmware of the latest release.

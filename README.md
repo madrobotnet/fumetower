@@ -122,14 +122,24 @@ Nothing here needs soldering. The passive tower needs none of the electronics. L
 
 ## Printing
 
+The print files are on [MakerWorld](https://makerworld.com/en/models/3969940). Each tower has one main profile and one profile marked Parts:
+
+| Tower | Main profile, one complete tower | Parts profile, print only what you need |
+|---|---|---|
+| FumeTower Active | 8 plates | body with the inlet on the left |
+| FumeTower Passive | 6 plates | bodies with the inlet on the left and at the back |
+| FumeTower XL Active | 8 plates | bodies with the inlet on the left and at the back, outlet cap for a 150 mm hose |
+| FumeTower XL Passive | 6 plates | bodies with the inlet on the left and at the back |
+
+The main profiles have the inlet on the right, seen from the front, and the active ones the cap for a 100 mm hose. A body from the Parts profile takes the place of the body in the main profile. The 150 mm cap takes the place of the 100 mm cap, if your outlet hose, inline fan and damper are 150 mm.
+
 Open the project in Bambu Studio with "Open Project". All projects were saved for a Bambu Lab X2D with standard-flow 0.4 mm nozzles, the preset 0.20 mm High Quality with the outer wall at 120 mm/s, and the Supertack plate, with one part or one group of small parts on each named plate. If your hotend is a high-flow one, choose that nozzle type before slicing. For another printer choose yours and look at every plate again: the stand of the XL (227 mm) needs nearly the full width of a 256 mm bed and lies 14 mm from its edges, where some printers keep a corner or a strip free; on the X2D it has to be printed with the first nozzle.
 
-| Plate | Active | Passive |
+| Plates of the main profile | Active | Passive |
 |---|---|---|
-| Body, inlet right / left / back | print one, delete the others (FumeTower: right or left only) | print one, delete the others |
+| Body, inlet right | yes | yes |
 | Head with fan and screen | yes | |
 | Outlet cap for a 100 mm hose | yes | |
-| Outlet cap for a 150 mm hose | XL only, instead of the cap above, if your outlet hose, inline fan and damper are 150 mm | |
 | Top | | yes |
 | Carbon drawer | yes | yes |
 | Carbon lid | yes | yes |
