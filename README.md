@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="README.ko.md">한국어</a> · <a href="BOM.md">Parts list</a> · <a href="#printing">Printing</a> · <a href="#assembly">Assembly manuals</a> · <a href="#wiring">Wiring</a> · <a href="#firmware">Firmware</a>
+  <a href="README.ko.md">한국어</a> · <a href="https://makerworld.com/en/models/3969940">Print files on MakerWorld</a> · <a href="BOM.md">Parts list</a> · <a href="#printing">Printing</a> · <a href="#assembly">Assembly manuals</a> · <a href="#wiring">Wiring</a> · <a href="#firmware">Firmware</a>
 </p>
 
 FumeTower is an activated-carbon tower for the exhaust line of a 3D printer. It sits in the hose between the printer and the window. It stands outside the printer, so it holds about 500 g of carbon, or about 1 kg in the XL size. It is made to look at home on a desk.
@@ -61,7 +61,7 @@ The inlet tube is the same part in all four towers. Bodies, drawers and lids are
 
 Read this section before printing anything.
 
-- The print files (3MF projects) are not in this repository. They are published on MakerWorld only.
+- The print files (3MF projects) are not in this repository. They are published on [MakerWorld](https://makerworld.com/en/models/3969940) only.
 - Print files: version 1.0 of FumeTower and FumeTower XL, active and passive. Every part is a closed solid that fits a 256 mm bed, and the parts placed as assembled do not overlap (checked by script). Only the screen clips are 0.2 mm too long on purpose, so that their screws press them on the wall.
 - An active XL has been printed and assembled and is in use since 2026-12-30.
 - Firmware: version 0.7.2. On the 5 inch board of the first XL, the screen, touch, Wi-Fi, fan speed control, tachometer and printer connection all work (2026-12-30). The report reader, fan rules, stalled-fan watch, login rules, clock and use of the MQTT library also pass their checks on a PC, and the report reader survives 300,000 damaged reports.
@@ -316,14 +316,14 @@ More detail, in Korean: [firmware/README.ko.md](firmware/README.ko.md).
 
 - `BOM.md` the parts list with links to buy.
 - `manual/` picture assembly manuals (PDF, all four towers, English and Korean).
-- `hardware/` pictures of the parts and assembly. The print files and the scripts that generate the parts are not in this repository; the print files are published on MakerWorld.
+- `hardware/` pictures of the parts and assembly. The print files and the scripts that generate the parts are not in this repository; the print files are published on [MakerWorld](https://makerworld.com/en/models/3969940).
 - `installer/` the page that puts the firmware on the board from the browser. A new release updates it by itself.
 - `firmware/` the PlatformIO project, PC tests (`sh test/run.sh`) and a PC preview of the screens (`sh sim/build.sh`).
 
 ## Licence
 
 - The firmware and everything else in this repository are under the GNU General Public License, version 3 (`LICENSE`), copyright 2026 madrobotnet. You may use, change and pass them on, also for money, as long as you pass on your source under the same licence.
-- The print files are not part of this repository. They are published on MakerWorld under the licence stated there.
+- The print files are not part of this repository. They are published on [MakerWorld](https://makerworld.com/en/models/3969940) under the licence stated there.
 - Libraries, fonts and certificates used by the firmware are listed in `firmware/THIRD_PARTY.md`.
 - The way the printer is reached and the list of Bambu Lab certificate authorities follow [Bambu Bar](https://github.com/rolottr/bambu-bar) (MIT).
 
