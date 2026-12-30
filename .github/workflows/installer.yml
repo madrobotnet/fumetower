@@ -1,0 +1,48 @@
+# Publishes the installer page (installer/) with the firmware of the latest release.
+name: Installer page
+
+on:
+  release:
+    types: [published]
+  push:
+    branches: [main]
+    paths: [installer/**, .github/workflows/installer.yml]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  # A release runs on its tag, and only main may publish the page. So a release starts this workflow again on main.
+  again:
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - run: gh workflow run installer.yml --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+
+  publish:
+    if: github.event_name != 'release' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    concurrency:
+      group: pages
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: python3 installer/build.py
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: installer/site
+      - id: deploy
+        uses: actions/deploy-pages@v5

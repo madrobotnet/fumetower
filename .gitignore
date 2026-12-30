@@ -28,3 +28,6 @@ firmware/release/
 # print files are published on MakerWorld only
 *.3mf
 *.stl
+
+# written by installer/build.py
+installer/site/
