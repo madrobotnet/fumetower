@@ -64,7 +64,7 @@ Read this section before printing anything.
 - The print files (3MF projects) are not in this repository. They are published on [MakerWorld](https://makerworld.com/en/models/3969940) only.
 - Print files: version 1.0 of FumeTower and FumeTower XL, active and passive. Every part is a closed solid that fits a 256 mm bed, and the parts placed as assembled do not overlap (checked by script). Only the screen clips are 0.2 mm too long on purpose, so that their screws press them on the wall.
 - An active XL has been printed and assembled and is in use since 2026-12-30.
-- Firmware: version 0.7.2. On the 5 inch board of the first XL, the screen, touch, Wi-Fi, fan speed control, tachometer and printer connection all work (2026-12-30). The report reader, fan rules, stalled-fan watch, login rules, clock and use of the MQTT library also pass their checks on a PC, and the report reader survives 300,000 damaged reports.
+- Firmware: version 0.8.1. On the 5 inch board of the first XL, the screen, touch, Wi-Fi, fan speed control, tachometer, printer connection and the update over Wi-Fi all work (2026-12-31). The report reader, fan rules, stalled-fan watch, login rules, clock and use of the MQTT library also pass their checks on a PC, and the report reader survives 300,000 damaged reports.
 - Wiring: the first XL was wired from the instructions below and is in use. It has the short cable that came with the board, so its connectors sit on the opposite wall.
 
 ## How it works
@@ -253,6 +253,8 @@ Do this in order. It finds a swapped polarity or a miscounted pin before the boa
 Without a multimeter, steps 3 and 4 cannot be done, and a miscounted pin or a fan that pulls a signal wire above 5 V can damage the board's pin. Borrow one rather than skip them.
 
 With the board off, restarting or being flashed, the fan runs at full speed. That is normal.
+
+If the fan stays at full speed while the screen is on, the PWM wire has no contact. Unplug the adapter and refit the two wires in the PWM connector: IO17 of the board's P4 and wire 4 of the extension.
 
 ### About the PWM wire
 
